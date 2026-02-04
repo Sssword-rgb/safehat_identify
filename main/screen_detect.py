@@ -7,19 +7,17 @@ from PyQt5.QtWidgets import QWidget, QApplication
 from PyQt5.QtGui import QPainter, QPen, QBrush, QColor
 
 
-# --- 1. 新增：屏幕区域选择器 (类似截图工具) ---
+# --- 1. 屏幕区域选择器 (保持不变) ---
 class ScreenRegionSelector(QWidget):
-    # 定义一个信号，当选择完成时，把坐标(left, top, width, height)发出去
     selection_finished = pyqtSignal(dict)
 
     def __init__(self):
         super().__init__()
-        # 设置窗口全屏、无边框、顶层显示
         self.setWindowFlags(Qt.FramelessWindowHint | Qt.WindowStaysOnTopHint)
         self.setStyleSheet("background-color: black;")
-        self.setWindowOpacity(0.3)  # 设置透明度，让用户能看到屏幕背后
+        self.setWindowOpacity(0.3)
         self.setGeometry(QApplication.desktop().screenGeometry())
-        self.setCursor(Qt.CrossCursor)  # 鼠标变成十字架
+        self.setCursor(Qt.CrossCursor)
 
         self.start_point = None
         self.end_point = None
@@ -38,13 +36,8 @@ class ScreenRegionSelector(QWidget):
 
     def mouseReleaseEvent(self, event):
         self.is_selecting = False
-        self.close()  # 释放鼠标后关闭窗口
-
-        # 计算最终的选区
+        self.close()
         rect = QRect(self.start_point, self.end_point).normalized()
-
-        # 转换为 mss 需要的格式 (top, left, width, height)
-        # 注意：需要防止宽度或高度为0
         if rect.width() > 10 and rect.height() > 10:
             monitor = {
                 "top": rect.y(),
@@ -57,23 +50,21 @@ class ScreenRegionSelector(QWidget):
     def paintEvent(self, event):
         if self.start_point and self.end_point:
             painter = QPainter(self)
-            painter.setPen(QPen(QColor(255, 0, 0), 2, Qt.SolidLine))  # 红色边框
-            painter.setBrush(QBrush(QColor(255, 255, 255, 50)))  # 内部填充淡白色
-
+            painter.setPen(QPen(QColor(255, 0, 0), 2, Qt.SolidLine))
+            painter.setBrush(QBrush(QColor(255, 255, 255, 50)))
             rect = QRect(self.start_point, self.end_point).normalized()
             painter.drawRect(rect)
 
 
-# --- 2. 修改：屏幕检测线程 ---
+# --- 2. 屏幕检测线程 (修复关键部分) ---
 class ScreenDetector(QThread):
     change_pixmap_signal = pyqtSignal(object)
 
-    def __init__(self,model):
+    def __init__(self, model):
         super().__init__()
         self.running = True
         self.model = model
-        self.sct = mss()
-        # 默认值，会被 set_region 覆盖
+        # 初始默认区域
         self.monitor = {"top": 100, "left": 100, "width": 800, "height": 600}
 
     def set_region(self, monitor_dict):
@@ -82,24 +73,29 @@ class ScreenDetector(QThread):
 
     def run(self):
         self.running = True
-        while self.running:
-            try:
-                # 截屏
-                img = np.array(self.sct.grab(self.monitor))
-                # 转换颜色 BGRA -> BGR
-                frame = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
+        # 【修改点 1】使用 with 语句在子线程内初始化 mss
+        with mss() as sct:
+            while self.running:
+                try:
+                    # 【修改点 2】关键修复：使用 sct.grab 而不是 self.sct.grab
+                    # 因为 self.sct 在 __init__ 中没有定义，且 mss 不是线程安全的
+                    img = np.array(sct.grab(self.monitor))
 
-                # YOLO 推理
-                results = self.model(frame, stream=True, verbose=False)
-                for r in results:
-                    frame = r.plot()
+                    # 转换颜色 BGRA -> BGR
+                    frame = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
 
-                self.change_pixmap_signal.emit(frame)
-            except Exception as e:
-                print(f"Screen capture error: {e}")
-                # 防止坐标越界导致崩溃
-                self.running = False
-                break
+                    # YOLO 推理
+                    results = self.model(frame, stream=True, verbose=False)
+                    for r in results:
+                        frame = r.plot()
+
+                    # 发送信号
+                    self.change_pixmap_signal.emit(frame)
+
+                except Exception as e:
+                    print(f"Screen capture error: {e}")
+                    self.running = False
+                    break
 
     def stop(self):
         self.running = False
@@ -112,13 +108,15 @@ if __name__ == "__main__":
 
     app = QApplication(sys.argv)
 
-    # 测试选择器
+    # 注意：独立测试时需要传入一个模型实例
+    # model = YOLO('yolov8n.pt')
+    # detector = ScreenDetector(model)
+
     selector = ScreenRegionSelector()
 
 
     def on_selected(monitor):
         print(f"Selected Region: {monitor}")
-        # 这里可以启动检测线程...
 
 
     selector.selection_finished.connect(on_selected)
