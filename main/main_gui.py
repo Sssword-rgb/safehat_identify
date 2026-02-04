@@ -4,14 +4,20 @@ from PyQt5.QtWidgets import (QApplication, QMainWindow, QPushButton, QVBoxLayout
                              QHBoxLayout, QWidget, QLabel, QFileDialog)
 from PyQt5.QtCore import Qt
 from PyQt5.QtGui import QImage, QPixmap
+from ultralytics import YOLO
+
 from screen_detect import ScreenDetector, ScreenRegionSelector
 # --- 导入我们写好的三个模块 ---
 from main.camera_detect import CameraDetector
 from screen_detect import ScreenDetector
 from main.file_detect import FileDetector
+
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
+        print("正在预加载模型，请稍候...")
+        self.shared_model = YOLO('../models/yolov8m.pt')
+        print("模型加载完成！")
         self.setWindowTitle("YOLOv8 模块化检测系统")
         self.setGeometry(100, 100, 1000, 700)
 
@@ -54,9 +60,9 @@ class MainWindow(QMainWindow):
         self.btn_stop.clicked.connect(self.stop_all)
 
         # 3. 实例化功能模块
-        self.camera_thread = CameraDetector()
-        self.screen_thread = ScreenDetector()
-        self.file_thread = FileDetector()
+        self.camera_thread = CameraDetector(self.shared_model)
+        self.screen_thread = ScreenDetector(self.shared_model)
+        self.file_thread = FileDetector(self.shared_model)
 
         # 新增：实例化一个选择器工具
         self.selector_tool = ScreenRegionSelector()

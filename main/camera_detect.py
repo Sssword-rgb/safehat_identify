@@ -7,14 +7,14 @@ from PyQt5.QtCore import QThread, pyqtSignal
 class CameraDetector(QThread):
     change_pixmap_signal = pyqtSignal(object)  # 用于传输图像信号
 
-    def __init__(self):
+    def __init__(self,model):
         super().__init__()
         self.running = True
-        self.model = YOLO('../models/yolov8m.pt')
+        self.model = model
 
     def run(self):
         self.running = True
-        cap = cv2.VideoCapture(0)  # 打开摄像头
+        cap = cv2.VideoCapture(0, cv2.CAP_DSHOW)
 
         while self.running and cap.isOpened():
             ret, frame = cap.read()

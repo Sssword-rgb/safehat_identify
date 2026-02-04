@@ -7,10 +7,10 @@ from PyQt5.QtCore import QThread, pyqtSignal
 class FileDetector(QThread):
     change_pixmap_signal = pyqtSignal(object)
 
-    def __init__(self):
+    def __init__(self,model):
         super().__init__()
         self.running = True
-        self.model = YOLO('../models/yolov8m.pt')
+        self.model = model
         self.source_path = ""  # 文件路径
 
     def set_source(self, path):

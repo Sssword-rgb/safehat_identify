@@ -68,10 +68,10 @@ class ScreenRegionSelector(QWidget):
 class ScreenDetector(QThread):
     change_pixmap_signal = pyqtSignal(object)
 
-    def __init__(self):
+    def __init__(self,model):
         super().__init__()
         self.running = True
-        self.model = YOLO('../models/yolov8m.pt')
+        self.model = model
         self.sct = mss()
         # 默认值，会被 set_region 覆盖
         self.monitor = {"top": 100, "left": 100, "width": 800, "height": 600}
