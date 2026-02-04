@@ -1,5 +1,6 @@
 import cv2
 import time
+import os
 from ultralytics import YOLO
 from PyQt5.QtCore import QThread, pyqtSignal
 
@@ -7,7 +8,7 @@ from PyQt5.QtCore import QThread, pyqtSignal
 class FileDetector(QThread):
     change_pixmap_signal = pyqtSignal(object)
 
-    def __init__(self,model):
+    def __init__(self, model):
         super().__init__()
         self.running = True
         self.model = model
@@ -17,41 +18,54 @@ class FileDetector(QThread):
         self.source_path = path
 
     def run(self):
-        if not self.source_path:
+        if not self.source_path or not os.path.exists(self.source_path):
             return
 
         self.running = True
-        # 使用 OpenCV 读取视频或图片
-        cap = cv2.VideoCapture(self.source_path)
 
-        while self.running and cap.isOpened():
-            ret, frame = cap.read()
-            if not ret:
-                self.running = False  # 播放结束
-                break
+        # 1. 判断文件类型
+        img_extensions = ['.jpg', '.jpeg', '.png', '.bmp', '.webp']
+        extension = os.path.splitext(self.source_path)[1].lower()
 
-            results = self.model(frame, stream=True, verbose=False)
-            for r in results:
-                frame = r.plot()
+        if extension in img_extensions:
+            # --- 处理图片逻辑 ---
+            frame = cv2.imread(self.source_path)
+            if frame is not None:
+                # YOLO 推理
+                results = self.model(frame, stream=True, verbose=False)
+                for r in results:
+                    frame = r.plot()
+                # 发送信号显示
+                self.change_pixmap_signal.emit(frame)
+            self.running = False  # 图片处理完一次即停止
 
-            self.change_pixmap_signal.emit(frame)
+        else:
+            # --- 处理视频逻辑 ---
+            cap = cv2.VideoCapture(self.source_path)
 
-            # 简单的帧率控制，避免视频播放太快
-            time.sleep(0.02)
+            # 检查视频是否成功打开
+            if not cap.isOpened():
+                print(f"Error: 无法打开视频文件 {self.source_path}")
+                self.running = False
+                return
 
-        cap.release()
+            while self.running:
+                ret, frame = cap.read()
+                if not ret:
+                    break
+
+                # YOLO 推理
+                results = self.model(frame, stream=True, verbose=False)
+                for r in results:
+                    frame = r.plot()
+
+                self.change_pixmap_signal.emit(frame)
+
+                # 控制视频播放速度 (约 30 帧)
+                time.sleep(0.03)
+
+            cap.release()
 
     def stop(self):
         self.running = False
         self.wait()
-
-
-# --- 单独运行测试代码 ---
-if __name__ == "__main__":
-    # 需要手动修改路径测试
-    path = "test.mp4"
-    try:
-        model = YOLO('yolov8n.pt')
-        results = model.predict(path, show=True)
-    except:
-        print("请提供有效的视频路径进行测试")
