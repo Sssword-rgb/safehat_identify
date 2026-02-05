@@ -85,7 +85,7 @@ class ScreenDetector(QThread):
                     frame = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
 
                     # YOLO 推理
-                    results = self.model(frame, stream=True, verbose=False)
+                    results = self.model(frame, stream=True, verbose=False,classes=[0,15])
                     for r in results:
                         frame = r.plot()
 
@@ -108,9 +108,8 @@ if __name__ == "__main__":
 
     app = QApplication(sys.argv)
 
-    # 注意：独立测试时需要传入一个模型实例
-    # model = YOLO('yolov8n.pt')
-    # detector = ScreenDetector(model)
+    model = YOLO('../models/yolov8m.pt')
+    detector = ScreenDetector(model)
 
     selector = ScreenRegionSelector()
 

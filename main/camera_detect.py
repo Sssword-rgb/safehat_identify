@@ -22,7 +22,7 @@ class CameraDetector(QThread):
                 break
 
             # YOLO 推理
-            results = self.model(frame, stream=True, verbose=False)
+            results = self.model(frame, stream=True, verbose=False,classes=[0,15])
             for r in results:
                 frame = r.plot()
 
@@ -40,7 +40,7 @@ class CameraDetector(QThread):
 # --- 单独运行测试代码 ---
 if __name__ == "__main__":
     # 如果直接运行此文件，不通过GUI，使用简易方式测试
-    model = YOLO('yolov8n.pt')
+    model = YOLO('../models/yolov8m.pt')
     cap = cv2.VideoCapture(0)
     while True:
         ret, frame = cap.read()
