@@ -32,7 +32,7 @@ class FileDetector(QThread):
             frame = cv2.imread(self.source_path)
             if frame is not None:
                 # YOLO 推理
-                results = self.model(frame, stream=True, verbose=False)
+                results = self.model(frame, stream=True, verbose=False,classes=[0,2])
                 for r in results:
                     frame = r.plot()
                 # 发送信号显示

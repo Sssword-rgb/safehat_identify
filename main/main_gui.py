@@ -16,7 +16,7 @@ class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
         print("正在预加载模型，请稍候...")
-        self.shared_model = YOLO('../models/yolov8m.pt')
+        self.shared_model = YOLO('../trainpy/safehat_project/v1_train/weights/best0.pt')
         print("模型加载完成！")
         self.setWindowTitle("YOLOv8 模块化检测系统")
         self.setGeometry(100, 100, 1000, 700)

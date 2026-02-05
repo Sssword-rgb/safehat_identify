@@ -85,7 +85,7 @@ class ScreenDetector(QThread):
                     frame = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
 
                     # YOLO 推理
-                    results = self.model(frame, stream=True, verbose=False,classes=[0,15])
+                    results = self.model(frame, stream=True, verbose=False,classes=[0,2])
                     for r in results:
                         frame = r.plot()
 

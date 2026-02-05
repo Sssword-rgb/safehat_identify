@@ -1,0 +1,21 @@
+
+train: ../dataset/train/images/
+val: ../dataset/valid/images/
+test: ../dataset/test/images/
+
+# number of classes
+nc: 10
+
+# class names
+# 0: Hardhat - 安全帽
+# 1: Mask - 口罩
+# 2: NO-Hardhat - 无安全帽
+# 3: NO-Mask - 无口罩
+# 4: NO-Safety Vest - 无安全背心
+# 5: Person - 人
+# 6: Safety Cone - 安全锥
+# 7: Safety Vest - 安全背心
+# 8: machinery - 机械(挖掘机)
+# 9: vehicle - 车辆
+
+names: ['Hardhat', 'Mask', 'NO-Hardhat', 'NO-Mask', 'NO-Safety Vest', 'Person', 'Safety Cone', 'Safety Vest', 'machinery', 'vehicle']
