@@ -27,7 +27,6 @@ class MainWindow(QMainWindow):
         self.layout = QVBoxLayout()
         self.central_widget.setLayout(self.layout)
 
-
         # 视频显示区
         self.image_label = QLabel("欢迎使用！请选择下方的检测功能")
         self.image_label.setAlignment(Qt.AlignCenter)
@@ -134,12 +133,18 @@ class MainWindow(QMainWindow):
         event.accept()
 
     def handle_alarm_ui(self, is_alarm):
-        if is_alarm:
-            self.label_status.setText("状态：检测到违规人员！")
-            self.label_status.setStyleSheet("color: red; font-weight: bold;")
-        else:
-            self.label_status.setText("状态：安全")
-            self.label_status.setStyleSheet("color: green;")
+        def handle_alarm_ui(self, is_alarm):
+            # 使用 try-except 保护，防止主线程崩溃
+            try:
+                if is_alarm:
+                    self.statusBar().showMessage("警告：未戴安全帽！")
+                    # 暂时注释掉复杂的 setStyleSheet，只改文字测试稳定性
+                    # self.statusBar().setStyleSheet("color: red;")
+                else:
+                    self.statusBar().showMessage("状态正常")
+            except Exception as e:
+                print(f"GUI Error: {e}")
+
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
