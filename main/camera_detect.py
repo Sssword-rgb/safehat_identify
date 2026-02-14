@@ -22,7 +22,7 @@ class CameraDetector(QThread):
                 break
 
             # YOLO 推理
-            results = self.model(frame, stream=True, verbose=False,classes=[0,2])
+            results = self.model(frame, stream=True, verbose=False,classes=[0,1,2,3])
             for r in results:
                 frame = r.plot()
 
