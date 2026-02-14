@@ -27,6 +27,7 @@ class MainWindow(QMainWindow):
         self.layout = QVBoxLayout()
         self.central_widget.setLayout(self.layout)
 
+
         # 视频显示区
         self.image_label = QLabel("欢迎使用！请选择下方的检测功能")
         self.image_label.setAlignment(Qt.AlignCenter)
@@ -73,6 +74,7 @@ class MainWindow(QMainWindow):
         self.camera_thread.change_pixmap_signal.connect(self.update_image)
         self.screen_thread.change_pixmap_signal.connect(self.update_image)
         self.file_thread.change_pixmap_signal.connect(self.update_image)
+        self.camera_thread.alarm_status_signal.connect(self.handle_alarm_ui)
 
     def stop_all(self):
         """停止所有正在运行的线程"""
@@ -130,6 +132,14 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         self.stop_all()
         event.accept()
+
+    def handle_alarm_ui(self, is_alarm):
+        if is_alarm:
+            self.label_status.setText("状态：检测到违规人员！")
+            self.label_status.setStyleSheet("color: red; font-weight: bold;")
+        else:
+            self.label_status.setText("状态：安全")
+            self.label_status.setStyleSheet("color: green;")
 
 if __name__ == "__main__":
     app = QApplication(sys.argv)
