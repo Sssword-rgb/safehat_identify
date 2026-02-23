@@ -7,7 +7,6 @@ from PyQt5.QtGui import QImage, QPixmap
 from ultralytics import YOLO
 
 from screen_detect import ScreenDetector, ScreenRegionSelector
-# --- 导入我们写好的三个模块 ---
 from main.camera_detect import CameraDetector
 from screen_detect import ScreenDetector
 from main.file_detect import FileDetector
@@ -76,7 +75,6 @@ class MainWindow(QMainWindow):
         self.camera_thread.alarm_status_signal.connect(self.handle_alarm_ui)
 
     def stop_all(self):
-        """停止所有正在运行的线程"""
         if self.camera_thread.isRunning(): self.camera_thread.stop()
         if self.screen_thread.isRunning(): self.screen_thread.stop()
         if self.file_thread.isRunning(): self.file_thread.stop()
@@ -91,19 +89,15 @@ class MainWindow(QMainWindow):
     def start_screen(self):
         self.stop_all()
         self.image_label.setText("请在屏幕上拖拽鼠标选择检测区域...")
-        # 显示全屏选择器
         self.selector_tool.show()
 
     def start_screen_thread(self, monitor_coords):
         """
-        步骤 2: 用户选完后，选择器会自动调用这个函数，传入坐标
         """
         self.image_label.setText(f"正在检测区域: {monitor_coords}")
 
-        # 将坐标传给检测线程
         self.screen_thread.set_region(monitor_coords)
 
-        # 启动线程
         self.screen_thread.start()
 
     def start_file(self):
@@ -120,7 +114,7 @@ class MainWindow(QMainWindow):
         h, w, ch = rgb_image.shape
         bytes_per_line = ch * w
         qt_img = QImage(rgb_image.data, w, h, bytes_per_line, QImage.Format_RGB888)
-        # 缩放图片适应窗口
+
         pixmap = QPixmap.fromImage(qt_img).scaled(
             self.image_label.width(),
             self.image_label.height(),
@@ -134,11 +128,11 @@ class MainWindow(QMainWindow):
 
     def handle_alarm_ui(self, is_alarm):
         def handle_alarm_ui(self, is_alarm):
-            # 使用 try-except 保护，防止主线程崩溃
+
             try:
                 if is_alarm:
                     self.statusBar().showMessage("警告：未戴安全帽！")
-                    # 暂时注释掉复杂的 setStyleSheet，只改文字测试稳定性
+
                     # self.statusBar().setStyleSheet("color: red;")
                 else:
                     self.statusBar().showMessage("状态正常")

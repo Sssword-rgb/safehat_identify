@@ -34,7 +34,7 @@ class CameraDetector(QThread):
             if not ret:
                 break
 
-            # --- 关键修复 1：每一帧开始前必须重置违规状态 ---
+
             has_violation = False
 
             # YOLO 推理
@@ -47,7 +47,7 @@ class CameraDetector(QThread):
                         has_violation = True
                 frame = r.plot()
 
-            # --- 关键修复 2：逻辑判断 ---
+
             if has_violation:
                 # 视觉报警
                 h, w, _ = frame.shape
@@ -64,7 +64,7 @@ class CameraDetector(QThread):
                         print("\a")  # 主机蜂鸣器响一声
                     self.last_alarm_time = current_time
 
-            # 状态变化检测
+
             if has_violation != self.last_alarm_status:
                 try:
                     self.alarm_status_signal.emit(has_violation)
@@ -90,7 +90,6 @@ class CameraDetector(QThread):
 
 # --- 单独运行测试代码 ---
 if __name__ == "__main__":
-    # 如果直接运行此文件，不通过GUI，使用简易方式测试
     model = YOLO('../models/yolov8m.pt')
     cap = cv2.VideoCapture(0)
     while True:

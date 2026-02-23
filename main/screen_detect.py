@@ -7,7 +7,6 @@ from PyQt5.QtWidgets import QWidget, QApplication
 from PyQt5.QtGui import QPainter, QPen, QBrush, QColor
 
 
-# --- 1. 屏幕区域选择器 (保持不变) ---
 class ScreenRegionSelector(QWidget):
     selection_finished = pyqtSignal(dict)
 
@@ -56,7 +55,6 @@ class ScreenRegionSelector(QWidget):
             painter.drawRect(rect)
 
 
-# --- 2. 屏幕检测线程 (修复关键部分) ---
 class ScreenDetector(QThread):
     change_pixmap_signal = pyqtSignal(object)
 
@@ -64,7 +62,7 @@ class ScreenDetector(QThread):
         super().__init__()
         self.running = True
         self.model = model
-        # 初始默认区域
+
         self.monitor = {"top": 100, "left": 100, "width": 800, "height": 600}
 
     def set_region(self, monitor_dict):
@@ -73,23 +71,22 @@ class ScreenDetector(QThread):
 
     def run(self):
         self.running = True
-        # 【修改点 1】使用 with 语句在子线程内初始化 mss
+
         with mss() as sct:
             while self.running:
                 try:
-                    # 【修改点 2】关键修复：使用 sct.grab 而不是 self.sct.grab
-                    # 因为 self.sct 在 __init__ 中没有定义，且 mss 不是线程安全的
+
                     img = np.array(sct.grab(self.monitor))
 
-                    # 转换颜色 BGRA -> BGR
+
                     frame = cv2.cvtColor(img, cv2.COLOR_BGRA2BGR)
 
-                    # YOLO 推理
+
                     results = self.model(frame, stream=True, verbose=False,classes=[0,2])
                     for r in results:
                         frame = r.plot()
 
-                    # 发送信号
+
                     self.change_pixmap_signal.emit(frame)
 
                 except Exception as e:
@@ -102,7 +99,7 @@ class ScreenDetector(QThread):
         self.wait()
 
 
-# 独立测试代码
+
 if __name__ == "__main__":
     import sys
 
