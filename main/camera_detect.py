@@ -17,10 +17,10 @@ class CameraDetector(QThread):
         self.last_alarm_time = 0
         self.alarm_cooldown = 3.0
 
-        # --- 关键修复：初始化音频 ---
+      
         try:
             pygame.mixer.init()
-            self.alarm_sound = pygame.mixer.Sound("alarm.wav")  # 确保你有这个文件，没有也没关系
+            self.alarm_sound = pygame.mixer.Sound("alarm.wav")  
         except:
             self.alarm_sound = None
 
@@ -88,7 +88,7 @@ class CameraDetector(QThread):
 
 
 
-# --- 单独运行测试代码 ---
+
 if __name__ == "__main__":
     model = YOLO('../models/yolov8m.pt')
     cap = cv2.VideoCapture(0)
