@@ -3,11 +3,12 @@
 
 这个系统这个是一个模块化、多线程、基于计算机视觉的 GUI 应用程序。它将深度学习模型（YOLO）与实时流处理（OpenCV/MSS）以及用户交互界面（PyQt5）完美结合。
 项目结构为
+
 # safehat_identify/
-├── dataset/                 # 数据集目录
-│ 
-├── main/                    # 主要代码目录
-│   ├── alarm.wav            # 报警音效
+# ├── dataset/                 # 数据集目录
+# │ 
+# ├── main/                    # 主要代码目录
+# │   ├── alarm.wav            # 报警音效
 │   ├── camera_detect.py     # 摄像头检测模块
 │   ├── file_detect.py       # 文件检测模块
 │   ├── main_gui.py          # 主界面
